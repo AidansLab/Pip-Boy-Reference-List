@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pip-Boy Patch API Reference</title>
+    <style>
+        :root {
+            --primary-color: #00ff41;
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --text-color: #c9d1d9;
+            --heading-color: #58a6ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+        
+        h2 {
+            color: var(--heading-color);
+            font-size: 1.8em;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        h3 {
+            color: var(--primary-color);
+            font-size: 1.3em;
+            margin: 20px 0 10px 0;
+        }
+        
+        .section {
+            background: var(--card-bg);
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .api-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: var(--bg-color);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        .api-name {
+            font-family: 'Courier New', monospace;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .api-description {
+            margin: 8px 0;
+            color: var(--text-color);
+        }
+        
+        .code-block {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        code {
+            font-family: 'Courier New', monospace;
+            color: var(--primary-color);
+            font-size: 0.95em;
+        }
+        
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .note {
+            background: rgba(88, 166, 255, 0.1);
+            border-left: 4px solid #58a6ff;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+        
+        th {
+            background: var(--bg-color);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        a {
+            color: var(--heading-color);
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .toc {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+        
+        .toc ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .toc li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pip-Boy Patch API Reference</h1>
+            <p>Complete reference for developing custom apps and patches for the Pip-Boy 3000 Mk V</p>
+        </header>
+
+        <div class="toc">
+            <h2>Table of Contents</h2>
+            <ul>
+                <li><a href="#hardware">Hardware Pins & Constants</a></li>
+                <li><a href="#pip-object">Pip Object Methods</a></li>
+                <li><a href="#graphics">Graphics Object (g)</a></li>
+                <li><a href="#buffer">Buffer Graphics (bC)</a></li>
+                <li><a href="#filesystem">File System (fs)</a></li>
+                <li><a href="#espruino">Espruino Core Functions</a></li>
+                <li><a href="#utilities">Utility Functions</a></li>
+                <li><a href="#examples">Code Examples</a></li>
+            </ul>
+        </div>
+
+        <!-- Hardware Section -->
+        <div class="section" id="hardware">
+            <h2>Hardware Pins & Constants</h2>
+            
+            <h3>LED Pins</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>LED_RED</code></td><td>Red element of RGB LED</td></tr>
+                    <tr><td><code>LED_GREEN</code></td><td>Green element of RGB LED</td></tr>
+                    <tr><td><code>LED_BLUE</code></td><td>Blue element of RGB LED</td></tr>
+                    <tr><td><code>LED_TUNING</code></td><td>Radio tuning indicator LED</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Buttons</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Description</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>BTN_PLAY</code></td>
+                        <td>"Play" button (gear icon)</td>
+                        <td class="warning">⚠️ No JS code will run if this button is held down during boot!</td>
+                    </tr>
+                    <tr><td><code>BTN_TUNEUP</code></td><td>"Up" button</td><td></td></tr>
+                    <tr><td><code>BTN_TUNEDOWN</code></td><td>"Down" button</td><td></td></tr>
+                    <tr><td><code>BTN_TORCH</code></td><td>"Flashlight" button</td><td></td></tr>
+                    <tr><td><code>BTN_POWER</code></td><td>"Power" button</td><td></td></tr>
+                </tbody>
+            </table>
+
+            <h3>Knobs/Encoders</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>KNOB1_BTN</code></td><td>Left knob "select" button</td></tr>
+                    <tr><td><code>KNOB1_A</code></td><td>Left knob encoder A</td></tr>
+                    <tr><td><code>KNOB1_B</code></td><td>Left knob encoder B</td></tr>
+                    <tr><td><code>KNOB2_A</code></td><td>Thumbwheel encoder A (PA9 for v0.3, PA10 for v0.5)</td></tr>
+                    <tr><td><code>KNOB2_B</code></td><td>Thumbwheel encoder B</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pip Object Section -->
+        <div class="section" id="pip-object">
+            <h2>Pip Object Methods</h2>
+            
+            <div class="api-item">
+                <div class="api-name">Pip.on(event, callback)</div>
+                <div class="api-description">Register an event listener for Pip-Boy events</div>
+                <div class="code-block">
+<code>// Knob events
+Pip.on('knob1', (dir) => {
+  // dir: -1 (counter-clockwise), 0 (button press), 1 (clockwise)
+});
+
+Pip.on('knob2', (dir) => {
+  // dir: -1 (down), 1 (up)
+});
+
+// Button events
+Pip.on('torch', () => {
+  // Torch button pressed
+});
+
+// Media events
+Pip.on('audioStopped', () => {
+  // Audio playback stopped
+});
+
+Pip.on('videoStopped', () => {
+  // Video playback stopped
+});</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.removeAllListeners([event])</div>
+                <div class="api-description">Remove all listeners for a specific event, or all events if no parameter</div>
+                <div class="code-block">
+<code>Pip.removeAllListeners('knob1');  // Remove knob1 listeners
+Pip.removeAllListeners();           // Remove all listeners</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.removeListener(event, callback)</div>
+                <div class="api-description">Remove a specific event listener</div>
+                <div class="code-block">
+<code>const myHandler = (dir) => { /* ... */ };
+Pip.on('knob1', myHandler);
+Pip.removeListener('knob1', myHandler);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.audioStart(filename)</div>
+                <div class="api-description">Start playing an audio file</div>
+                <div class="code-block">
+<code>Pip.audioStart('USER/myapp/sound.wav');</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.audioStop()</div>
+                <div class="api-description">Stop audio playback</div>
+                <div class="code-block">
+<code>Pip.audioStop();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.videoStart(filename)</div>
+                <div class="api-description">Start playing a video file</div>
+                <div class="code-block">
+<code>Pip.videoStart('USER/myapp/video.vid');</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.videoStop()</div>
+                <div class="api-description">Stop video playback</div>
+                <div class="code-block">
+<code>Pip.videoStop();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.knob1Click(dir)</div>
+                <div class="api-description">Plays a click sound for knob1 interaction</div>
+                <div class="code-block">
+<code>Pip.knob1Click(dir);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.knob2Click(dir)</div>
+                <div class="api-description">Plays a click sound for knob2 interaction</div>
+                <div class="code-block">
+<code>Pip.knob2Click(dir);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.blitImage(graphics, x, y)</div>
+                <div class="api-description">Blit (copy) a graphics buffer to the screen at coordinates</div>
+                <div class="code-block">
+<code>let buffer = Graphics.createArrayBuffer(100, 100, 2);
+buffer.drawString("Hello", 10, 10);
+Pip.blitImage(buffer, 40, 11);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.mode</div>
+                <div class="api-description">Current Pip-Boy mode/tab</div>
+                <div class="code-block">
+<code>// Mode values:
+// 0 - STAT
+// 1 - INV
+// 2 - DATA
+// 3 - MAP
+// 4 - RADIO
+
+if (Pip.mode === 2) {
+  // Currently in DATA mode
+}</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.remove()</div>
+                <div class="api-description">Cleanup function called when app is closed</div>
+                <div class="code-block">
+<code>Pip.remove = function() {
+  // Clean up intervals, listeners, etc.
+  clearInterval(myInterval);
+  Pip.removeAllListeners();
+  g.clear();
+};</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Pip.removeSubmenu()</div>
+                <div class="api-description">Remove submenu if one was created</div>
+                <div class="code-block">
+<code>if (Pip.removeSubmenu) {
+  Pip.removeSubmenu();
+}</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphics Section -->
+        <div class="section" id="graphics">
+            <h2>Graphics Object (g)</h2>
+            <p>The <code>g</code> object is a graphics instance that writes directly to the screen.</p>
+
+            <h3>Screen Dimensions</h3>
+            <div class="api-item">
+                <div class="api-name">g.getWidth()</div>
+                <div class="api-description">Returns screen width (480 pixels)</div>
+                <div class="code-block">
+<code>const width = g.getWidth();  // 480</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.getHeight()</div>
+                <div class="api-description">Returns screen height (320 pixels)</div>
+                <div class="code-block">
+<code>const height = g.getHeight();  // 320</code>
+                </div>
+            </div>
+
+            <h3>Drawing Functions</h3>
+            <div class="api-item">
+                <div class="api-name">g.clear([reset])</div>
+                <div class="api-description">Clear the screen to black</div>
+                <div class="code-block">
+<code>g.clear();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.clearRect(x1, y1, x2, y2)</div>
+                <div class="api-description">Clear a rectangular area</div>
+                <div class="code-block">
+<code>g.clearRect(10, 10, 100, 100);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.setColor(r, g, b)</div>
+                <div class="api-description">Set drawing color using RGB values (0-1) or hex string</div>
+                <div class="code-block">
+<code>g.setColor(0, 1, 0);      // Green (RGB)
+g.setColor('#00FF00');     // Green (Hex)
+g.setColor(0.5, 0.5, 0.5); // Gray</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.getColor()</div>
+                <div class="api-description">Get current drawing color</div>
+                <div class="code-block">
+<code>const color = g.getColor();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.fillRect(x1, y1, x2, y2)</div>
+                <div class="api-description">Draw a filled rectangle</div>
+                <div class="code-block">
+<code>g.setColor(0, 1, 0);
+g.fillRect(10, 10, 100, 100);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.drawRect(x1, y1, x2, y2)</div>
+                <div class="api-description">Draw a rectangle outline</div>
+                <div class="code-block">
+<code>g.setColor(0, 1, 0);
+g.drawRect(10, 10, 100, 100);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.fillCircle(x, y, radius)</div>
+                <div class="api-description">Draw a filled circle</div>
+                <div class="code-block">
+<code>g.fillCircle(50, 50, 20);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.drawCircle(x, y, radius)</div>
+                <div class="api-description">Draw a circle outline</div>
+                <div class="code-block">
+<code>g.drawCircle(50, 50, 20);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.drawLine(x1, y1, x2, y2)</div>
+                <div class="api-description">Draw a line between two points</div>
+                <div class="code-block">
+<code>g.drawLine(0, 0, 100, 100);</code>
+                </div>
+            </div>
+
+            <h3>Text Functions</h3>
+            <div class="api-item">
+                <div class="api-name">g.setFont(name, [size])</div>
+                <div class="api-description">Set the font for text drawing</div>
+                <div class="code-block">
+<code>g.setFont('6x8');       // Basic font
+g.setFont('6x8', 2);    // 2x size
+g.setFont('6x8', 4);    // 4x size</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.setFontVector(size)</div>
+                <div class="api-description">Set a vector font at specific size</div>
+                <div class="code-block">
+<code>g.setFontVector(20);
+g.drawString("Vector Text", 100, 100);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.setFontAlign(x, y, [rotation])</div>
+                <div class="api-description">Set text alignment: -1 (left/top), 0 (center), 1 (right/bottom)</div>
+                <div class="code-block">
+<code>g.setFontAlign(0, 0);   // Center aligned
+g.setFontAlign(-1, -1); // Top-left aligned
+g.setFontAlign(1, 1);   // Bottom-right aligned</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.drawString(text, x, y)</div>
+                <div class="api-description">Draw text at coordinates</div>
+                <div class="code-block">
+<code>g.setFont('6x8', 2);
+g.setFontAlign(0, 0);
+g.drawString("Hello World", 240, 160);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.stringWidth(text)</div>
+                <div class="api-description">Get the width of text in pixels</div>
+                <div class="code-block">
+<code>const width = g.stringWidth("Hello");</code>
+                </div>
+            </div>
+
+            <h3>Image Functions</h3>
+            <div class="api-item">
+                <div class="api-name">g.drawImage(image, x, y, [options])</div>
+                <div class="api-description">Draw an image at coordinates</div>
+                <div class="code-block">
+<code>const img = loadImage('USER/myapp/sprite.img');
+g.drawImage(img, 100, 100);
+
+// With scaling
+g.drawImage(img, 100, 100, { scale: 2 });</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Graphics.createImage(string)</div>
+                <div class="api-description">Create an image from a string representation (X = pixel, . = transparent)</div>
+                <div class="code-block">
+<code>const icon = Graphics.createImage(`
+  .XXX.
+  X...X
+  X...X
+  .XXX.
+`);</code>
+                </div>
+            </div>
+
+            <h3>Color Utilities</h3>
+            <div class="api-item">
+                <div class="api-name">g.toColor(r, g, b)</div>
+                <div class="api-description">Convert RGB values (0-1) to color value</div>
+                <div class="code-block">
+<code>const color = g.toColor(0, 1, 0);  // Green</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.blendColor(color1, color2, amount)</div>
+                <div class="api-description">Blend two colors together (amount: 0-1)</div>
+                <div class="code-block">
+<code>const black = '#000000';
+const green = g.theme.fg;
+const darkGreen = g.blendColor(black, green, 0.5);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.theme.fg</div>
+                <div class="api-description">Current theme foreground color</div>
+                <div class="code-block">
+<code>g.setColor(g.theme.fg);  // Use theme color</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">g.theme.bg</div>
+                <div class="api-description">Current theme background color</div>
+                <div class="code-block">
+<code>g.setColor(g.theme.bg);  // Use background color</code>
+                </div>
+            </div>
+
+            <h3>Custom Fonts</h3>
+            <div class="note">
+                The Pip-Boy supports custom fonts like Monofonto:
+            </div>
+            <div class="code-block">
+<code>g.setFontMonofonto28();
+g.setFontMonofonto36();
+g.drawString("Custom Font", 240, 160);</code>
+            </div>
+        </div>
+
+        <!-- Buffer Graphics Section -->
+        <div class="section" id="buffer">
+            <h2>Buffer Graphics (bC)</h2>
+            <p><code>bC</code> is a graphics instance that writes to a 2-bit offscreen buffer with scanline effects.</p>
+
+            <div class="api-item">
+                <div class="api-name">bC.clear()</div>
+                <div class="api-description">Clear the buffer</div>
+                <div class="code-block">
+<code>bC.clear();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">bC.flip()</div>
+                <div class="api-description">Copy buffer to screen with scanline effect</div>
+                <div class="code-block">
+<code>bC.drawString("Hello", 100, 100);
+bC.flip();  // Display on screen</code>
+                </div>
+            </div>
+
+            <div class="note">
+                The <code>bC</code> buffer supports all the same drawing methods as <code>g</code> (drawRect, fillRect, drawString, etc.)
+            </div>
+
+            <h3>Creating Custom Graphics Buffers</h3>
+            <div class="api-item">
+                <div class="api-name">Graphics.createArrayBuffer(width, height, bpp, [options])</div>
+                <div class="api-description">Create a custom graphics buffer</div>
+                <div class="code-block">
+<code>// Create a 400x300 2-bit buffer in CCM memory
+let buffer = Graphics.createArrayBuffer(400, 300, 2, {
+  msb: true,
+  buffer: E.toArrayBuffer(
+    E.memoryArea(0x10000000 + 32768, (400 * 300) >> 2)
+  )
+});
+
+// Define custom flip function
+buffer.flip = () => Pip.blitImage(buffer, 40, 11);</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- File System Section -->
+        <div class="section" id="filesystem">
+            <h2>File System (fs)</h2>
+            
+            <div class="api-item">
+                <div class="api-name">fs.readFile(filename)</div>
+                <div class="api-description">Read entire file contents (async)</div>
+                <div class="code-block">
+<code>const content = fs.readFile('USER/myapp/data.txt');</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">fs.readFileSync(filename)</div>
+                <div class="api-description">Read entire file contents (synchronous)</div>
+                <div class="code-block">
+<code>const content = fs.readFileSync('USER/myapp/data.json');
+const data = JSON.parse(content);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">fs.writeFile(filename, data)</div>
+                <div class="api-description">Write data to file</div>
+                <div class="code-block">
+<code>const data = JSON.stringify({score: 100});
+fs.writeFile('USER/myapp/save.json', data);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">E.openFile(filename, mode)</div>
+                <div class="api-description">Open a file for reading/writing (modes: 'r', 'w', 'a')</div>
+                <div class="code-block">
+<code>let file = E.openFile('USER/myapp/data.img', 'r');
+let chunk = file.read(2048);
+while (chunk) {
+  // Process chunk
+  chunk = file.read(2048);
+}
+file.close();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">fs.readdirSync(path)</div>
+                <div class="api-description">List directory contents</div>
+                <div class="code-block">
+<code>const files = fs.readdirSync('USER');
+files.forEach(file => {
+  console.log(file);
+});</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">fs.unlink(filename)</div>
+                <div class="api-description">Delete a file</div>
+                <div class="code-block">
+<code>fs.unlink('USER/myapp/temp.dat');</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">fs.mkdir(path)</div>
+                <div class="api-description">Create a directory</div>
+                <div class="code-block">
+<code>fs.mkdir('USER/myapp');</code>
+                </div>
+            </div>
+
+            <h3>Common File Paths</h3>
+            <div class="note">
+                <ul>
+                    <li><code>USER/</code> - User data directory</li>
+                    <li><code>USER_BOOT/</code> - Boot-time user files</li>
+                    <li><code>APPINFO/</code> - App metadata and info files</li>
+                </ul>
+            </div>
+
+            <h3>Loading Images</h3>
+            <div class="code-block">
+<code>function loadImage(path) {
+  try {
+    let file = fs.readFile(path);
+    let data = JSON.parse(file);
+    return {
+      bpp: data.bpp,
+      buffer: atob(data.buffer),
+      height: data.height,
+      transparent: data.transparent,
+      width: data.width,
+    };
+  } catch (e) {
+    console.log('Failed to load image:', path, e);
+    return null;
+  }
+}</code>
+            </div>
+        </div>
+
+        <!-- Espruino Core Section -->
+        <div class="section" id="espruino">
+            <h2>Espruino Core Functions</h2>
+            
+            <div class="api-item">
+                <div class="api-name">setInterval(callback, milliseconds)</div>
+                <div class="api-description">Execute function repeatedly at interval</div>
+                <div class="code-block">
+<code>let interval = setInterval(() => {
+  console.log("Tick");
+}, 1000);
+
+// Clear interval
+clearInterval(interval);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">setTimeout(callback, milliseconds)</div>
+                <div class="api-description">Execute function once after delay</div>
+                <div class="code-block">
+<code>let timeout = setTimeout(() => {
+  console.log("Delayed");
+}, 2000);
+
+// Clear timeout
+clearTimeout(timeout);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">setWatch(callback, pin, options)</div>
+                <div class="api-description">Watch for pin state changes</div>
+                <div class="code-block">
+<code>setWatch(() => {
+  console.log("Button pressed!");
+}, BTN_POWER, {
+  debounce: 50,
+  edge: 'rising',
+  repeat: true
+});</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">clearWatch([id])</div>
+                <div class="api-description">Clear pin watch(es)</div>
+                <div class="code-block">
+<code>clearWatch();  // Clear all watches</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">getTime()</div>
+                <div class="api-description">Get current time in seconds since boot</div>
+                <div class="code-block">
+<code>const now = getTime();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">console.log(...args)</div>
+                <div class="api-description">Print debug output (also: print, log)</div>
+                <div class="code-block">
+<code>console.log("Debug:", value);
+print("Info");
+log("Message");</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">process.memory()</div>
+                <div class="api-description">Get memory usage information</div>
+                <div class="code-block">
+<code>const mem = process.memory();
+console.log('Memory:', mem.usage, '/', mem.total);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">E.reboot()</div>
+                <div class="api-description">Reboot the device</div>
+                <div class="code-block">
+<code>E.reboot();</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">atob(base64String)</div>
+                <div class="api-description">Decode base64 string</div>
+                <div class="code-block">
+<code>const decoded = atob(encodedData);</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">btoa(string)</div>
+                <div class="api-description">Encode string to base64</div>
+                <div class="code-block">
+<code>const encoded = btoa(data);</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Utilities Section -->
+        <div class="section" id="utilities">
+            <h2>Utility Functions</h2>
+            
+            <div class="api-item">
+                <div class="api-name">JSON.parse(string)</div>
+                <div class="api-description">Parse JSON string to object</div>
+                <div class="code-block">
+<code>const data = JSON.parse('{"key": "value"}');</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">JSON.stringify(object)</div>
+                <div class="api-description">Convert object to JSON string</div>
+                <div class="code-block">
+<code>const json = JSON.stringify({key: 'value'});</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">Math.random()</div>
+                <div class="api-description">Generate random number between 0 and 1</div>
+                <div class="code-block">
+<code>const rand = Math.random();
+const randInt = Math.floor(Math.random() * 10);  // 0-9</code>
+                </div>
+            </div>
+
+            <div class="api-item">
+                <div class="api-name">settings.idleTimeout</div>
+                <div class="api-description">Idle timeout setting (set to 0 to disable sleep)</div>
+                <div class="code-block">
+<code>settings.idleTimeout = 0;  // Disable sleep</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Examples Section -->
+        <div class="section" id="examples">
+            <h2>Code Examples</h2>
+            
+            <h3>Basic App Template</h3>
+            <div class="code-block">
+<code>function MyApp() {
+  const self = {};
+  
+  // Clean up previous instance
+  if (Pip.remove) Pip.remove();
+  if (Pip.removeSubmenu) Pip.removeSubmenu();
+  
+  // Constants
+  const SCREEN_WIDTH = g.getWidth();
+  const SCREEN_HEIGHT = g.getHeight();
+  
+  // State
+  let gameInterval = null;
+  
+  // Functions
+  function draw() {
+    g.clear();
+    g.setColor(0, 1, 0);
+    g.setFont('6x8', 2);
+    g.setFontAlign(0, 0);
+    g.drawString("My App", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
+  }
+  
+  function handleKnob1(dir) {
+    if (dir === 0) {
+      // Button pressed
+    } else if (dir > 0) {
+      // Clockwise
+    } else {
+      // Counter-clockwise
+    }
+  }
+  
+  function cleanup() {
+    if (gameInterval) clearInterval(gameInterval);
+    Pip.removeAllListeners();
+    g.clear();
+  }
+  
+  // Setup
+  self.run = function() {
+    settings.idleTimeout = 0;  // Disable sleep
+    
+    Pip.on('knob1', handleKnob1);
+    Pip.on('torch', () => cleanup());
+    
+    Pip.remove = cleanup;
+    
+    draw();
+    gameInterval = setInterval(draw, 1000 / 30);  // 30 FPS
+  };
+  
+  return self;
+}
+
+MyApp().run();</code>
+            </div>
+
+            <h3>Drawing Shapes</h3>
+            <div class="code-block">
+<code>// Rectangle
+g.setColor(0, 1, 0);
+g.fillRect(10, 10, 100, 100);
+
+// Circle
+g.setColor(1, 0, 0);
+g.fillCircle(240, 160, 50);
+
+// Line
+g.setColor(0, 0, 1);
+g.drawLine(0, 0, 480, 320);</code>
+            </div>
+
+            <h3>Text Rendering</h3>
+            <div class="code-block">
+<code>// Basic text
+g.setFont('6x8', 2);
+g.setColor(0, 1, 0);
+g.setFontAlign(-1, -1);  // Top-left
+g.drawString("Score: 100", 10, 10);
+
+// Centered text
+g.setFontAlign(0, 0);  // Center
+g.drawString("GAME OVER", 240, 160);
+
+// Large text
+g.setFont('6x8', 4);
+g.drawString("LEVEL 5", 240, 100);</code>
+            </div>
+
+            <h3>Save/Load Data</h3>
+            <div class="code-block">
+<code>// Save game data
+function saveGame(score, level) {
+  const data = JSON.stringify({
+    score: score,
+    level: level,
+    timestamp: Date.now()
+  });
+  fs.writeFile('USER/mygame/save.json', data);
+}
+
+// Load game data
+function loadGame() {
+  try {
+    const content = fs.readFileSync('USER/mygame/save.json');
+    return JSON.parse(content);
+  } catch (e) {
+    return { score: 0, level: 1 };  // Default
+  }
+}</code>
+            </div>
+
+            <h3>Game Loop</h3>
+            <div class="code-block">
+<code>let gameLoopInterval = null;
+const FPS = 60;
+
+function gameLoop() {
+  updateGame();
+  drawGame();
+}
+
+function startGame() {
+  gameLoopInterval = setInterval(gameLoop, 1000 / FPS);
+}
+
+function stopGame() {
+  if (gameLoopInterval) {
+    clearInterval(gameLoopInterval);
+    gameLoopInterval = null;
+  }
+}</code>
+            </div>
+
+            <h3>Button Reading</h3>
+            <div class="code-block">
+<code>// Direct button reading
+if (BTN_PLAY.read()) {
+  console.log("Play button pressed");
+}
+
+if (BTN_TUNEUP.read()) {
+  console.log("Tune up pressed");
+}
+
+// With debouncing
+let lastButtonTime = 0;
+const DEBOUNCE_MS = 100;
+
+function handleButton() {
+  const now = getTime();
+  if (now - lastButtonTime > DEBOUNCE_MS / 1000) {
+    lastButtonTime = now;
+    // Handle button press
+  }
+}</code>
+            </div>
+
+            <h3>Memory Cleanup</h3>
+            <div class="code-block">
+<code>function clearMemory() {
+  // Remove event listeners
+  if (Pip.remove) Pip.remove();
+  if (Pip.removeSubmenu) Pip.removeSubmenu();
+  
+  // Clear timers
+  ['demoTimeout', 'idleTimer', 'typeTimer'].forEach((k) => {
+    if (Pip[k]) clearTimeout(Pip[k]);
+    Pip[k] = undefined;
+  });
+  
+  // Clear all intervals and watches
+  clearInterval();
+  clearTimeout();
+  clearWatch();
+  
+  // Remove all Pip listeners
+  Pip.removeAllListeners && Pip.removeAllListeners();
+  
+  // Clear graphics buffers
+  g.clear();
+  bF.clear();
+  bH.clear();
+  if (bC) bC.clear();
+  
+  // Check memory
+  const mem = process.memory();
+  console.log('Free memory:', mem.total - mem.usage);
+}</code>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Additional Resources</h2>
+            <ul>
+                <li><a href="https://www.espruino.com/Reference" target="_blank">Official Espruino Reference</a></li>
+                <li><a href="https://github.com/thewandcompany/pip-boy" target="_blank">Official Pip-Boy Mod Tool</a></li>
+                <li><a href="https://pip-boy.com" target="_blank">Pip-Boy.com</a></li>
+                <li><a href="https://www.espruino.com/Image%20Converter" target="_blank">Bangle Image Converter</a></li>
+            </ul>
+        </div>
+
+        <footer style="text-align: center; margin-top: 40px; padding: 20px; border-top: 1px solid var(--border-color);">
+            <p>Pip-Boy 3000 Mk V API Reference | For development use only</p>
+        </footer>
+    </div>
+</body>
+</html>
